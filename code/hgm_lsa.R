@@ -4,8 +4,12 @@ library(leaflet)
 
 # UTM Zone 15, NAD 27
 # Transform to Lat Lon
-lsa_raw <- sf::st_read(dsn = "umr_hgm/umrmvp_lsa/geomorph27.shp", crs = 26715) %>%
+lsa_raw <- sf::st_read(dsn = "files/umr_hgm/umrmvp_lsa/geomorph27.shp", crs = 26715) %>%
   st_transform(crs = 4326)
+
+sub <- select(lsa_raw, AREA) %>% st_simplify(dTolerance = 1)
+
+plot(lsa_raw)
 
 length(unique(lsa_raw$LSA_FULL))
 length(unique(lsa_raw$LSA_NAME))
@@ -204,6 +208,8 @@ classes_lsa <- st_drop_geometry(lsa_raw) %>%
 # Full dataset
 lsa_cats <- left_join(lsa_raw, classes_lsa) 
 
+#st_write(lsa_cats, "output/lsa.shp", driver = "ESRI Shapefile")
+
 # Areas 
 lsa_sums <- st_drop_geometry(lsa_cats) %>%
   group_by(lsa_cat) %>%
@@ -244,7 +250,7 @@ leaflet(data = lsa_cats) %>%
     ),
     label = ~as.character(habitat_cat) # Shows value on hover
   ) %>%
-  leaflet::addCircles(data = forest_sf) %>%
+  #leaflet::addCircles(data = forest_sf) %>%
   addLegend(
     pal = pal, 
     values = ~habitat_cat, 
